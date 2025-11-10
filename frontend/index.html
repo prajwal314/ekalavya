@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EKALAVYA</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Inter', system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, 'Apple Color Emoji', 'Segoe UI Emoji'; }
+    
+    /* Custom scrollbar for chat area */
+    .custom-scrollbar::-webkit-scrollbar {
+      width: 6px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-track {
+      background: #f1f5f9;
+      border-radius: 10px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 10px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+    
+    /* Prose styling for assistant messages */
+    .prose {
+      color: #334155;
+      line-height: 1.7;
+    }
+    .prose p {
+      margin-top: 0.5em;
+      margin-bottom: 0.5em;
+    }
+    .prose p:first-child {
+      margin-top: 0;
+    }
+    .prose p:last-child {
+      margin-bottom: 0;
+    }
+    .prose ul {
+      margin-top: 0.5em;
+      margin-bottom: 0.5em;
+    }
+    .prose li {
+      margin-top: 0.25em;
+      margin-bottom: 0.25em;
+    }
+    .prose pre {
+      margin-top: 1em;
+      margin-bottom: 1em;
+    }
+    .prose code {
+      font-family: 'Courier New', monospace;
+    }
+    .prose h1, .prose h2, .prose h3 {
+      margin-top: 1em;
+      margin-bottom: 0.5em;
+      line-height: 1.2;
+    }
+    
+    /* Loading animation */
+    @keyframes bounce {
+      0%, 100% {
+        transform: translateY(0);
+      }
+      50% {
+        transform: translateY(-4px);
+      }
+    }
+    .animate-bounce {
+      animation: bounce 1s infinite;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900">
+  <header class="bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 text-white">
+    <div class="max-w-5xl mx-auto px-4 py-6 flex items-center justify-between">
+      <h1 class="text-2xl sm:text-3xl font-bold">📚 EKALAVYA</h1>
+      <div id="healthBadge" class="text-sm bg-white/20 px-3 py-1 rounded-full">Checking backend…</div>
+    </div>
+  </header>
+
+  <main class="max-w-5xl mx-auto px-4 py-8">
+    <section class="grid md:grid-cols-3 gap-6">
+      <div class="md:col-span-2 space-y-6">
+        <div class="bg-white shadow-sm rounded-xl p-5 border border-slate-200">
+          <div class="grid sm:grid-cols-3 gap-4">
+            <div>
+              <label class="block text-sm font-medium text-slate-700 mb-1">Topic</label>
+              <select id="topicSelect" class="w-full rounded-lg border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"></select>
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block text-sm font-medium text-slate-700 mb-1">Your Question</label>
+              <input id="questionInput" class="w-full rounded-lg border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500" placeholder="Type your question here…" />
+            </div>
+          </div>
+
+          <div class="mt-4 flex items-center justify-between flex-wrap gap-3">
+            <div class="flex items-center gap-3" id="difficultyGroup">
+              <span class="text-sm font-medium text-slate-700">Difficulty:</span>
+              <label class="inline-flex items-center gap-2 text-sm">
+                <input type="radio" name="difficulty" value="Easy" class="text-indigo-600" /> Easy
+              </label>
+              <label class="inline-flex items-center gap-2 text-sm">
+                <input type="radio" name="difficulty" value="Medium" class="text-indigo-600" checked /> Medium
+              </label>
+              <label class="inline-flex items-center gap-2 text-sm">
+                <input type="radio" name="difficulty" value="Hard" class="text-indigo-600" /> Hard
+              </label>
+            </div>
+            <div class="flex items-center gap-3">
+              <label class="text-sm text-slate-600"># MCQs</label>
+              <input id="numQuestions" type="number" min="1" max="10" value="5" class="w-20 rounded-lg border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 text-center" />
+            </div>
+          </div>
+
+          <div class="mt-5 flex flex-wrap gap-3">
+            <button id="askBtn" class="px-4 py-2 rounded-lg bg-indigo-600 text-white hover:bg-indigo-700 transition">Ask</button>
+            <button id="mcqBtn" class="px-4 py-2 rounded-lg bg-emerald-600 text-white hover:bg-emerald-700 transition">Generate MCQs</button>
+          </div>
+        </div>
+
+        <div class="bg-white shadow-sm rounded-xl p-5 border border-slate-200">
+          <div class="flex items-center justify-between mb-4">
+            <h2 class="text-lg font-semibold flex items-center gap-2">
+              <span class="text-2xl">💬</span>
+              Chat
+            </h2>
+            <button id="clearChat" class="text-xs text-slate-500 hover:text-slate-700 px-2 py-1 rounded hover:bg-slate-100 transition">
+              Clear
+            </button>
+          </div>
+          <div id="chatArea" class="space-y-2 max-h-96 overflow-y-auto pr-2 custom-scrollbar" style="min-height: 200px;"></div>
+          <div id="chatEmpty" class="text-center py-8 text-slate-400 text-sm" style="display: block;">
+            <p>👋 Start a conversation by asking a question!</p>
+          </div>
+        </div>
+
+        <div class="bg-white shadow-sm rounded-xl p-5 border border-slate-200">
+          <div class="flex items-center justify-between mb-3">
+            <h2 class="text-lg font-semibold">MCQs</h2>
+            <button id="submitAnswers" class="px-3 py-1.5 rounded-md bg-slate-800 text-white text-sm hover:bg-slate-900 hidden">Submit Answers</button>
+          </div>
+          <div id="mcqContainer" class="space-y-5"></div>
+          <div id="results" class="mt-4 text-slate-800 font-medium"></div>
+        </div>
+      </div>
+
+      <aside class="space-y-4">
+        <div class="bg-white shadow-sm rounded-xl p-5 border border-slate-200">
+          <h3 class="font-semibold mb-2">Tips</h3>
+          <ul class="list-disc list-inside text-sm text-slate-600">
+            <li>Pick a topic, type a question, and click Ask.</li>
+            <li>Generate MCQs and test yourself.</li>
+            <li>Try different difficulty levels.</li>
+          </ul>
+        </div>
+        <div class="bg-gradient-to-br from-indigo-500 to-purple-600 text-white rounded-xl p-5 shadow">
+          <p class="font-semibold">Learning made easy ✨</p>
+          <p class="text-sm opacity-90">Fast, clean, and distraction-free interface.</p>
+        </div>
+      </aside>
+    </section>
+  </main>
+
+  <footer class="py-6 text-center text-sm text-slate-500">© <span id="year"></span> EKALAVYA</footer>
+
+  <script>
+    document.getElementById('year').textContent = new Date().getFullYear();
+  </script>
+  <script src="./app.js"></script>
+</body>
+</html>
